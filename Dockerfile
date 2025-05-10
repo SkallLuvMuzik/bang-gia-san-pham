@@ -1,10 +1,10 @@
-FROM node:latest
+FROM node:18
 
-# Cập nhật package lists và cài đặt các dependencies cần thiết
+# Cài đặt các dependencies cần thiết cho Chromium và Puppeteer
 RUN apt-get update && apt-get install -yq \
-    libgconf-2-4 \
+    chromium \
+    libatk-bridge2.0-0 \
     libatk1.0-0 \
-    libatk-bridge-2.0-0 \
     libcups2 \
     libdrm2 \
     libxkbcommon0 \
@@ -12,20 +12,24 @@ RUN apt-get update && apt-get install -yq \
     fonts-liberation \
     libappindicator3-1 \
     xdg-utils \
-&& rm -rf /var/lib/apt/lists/*
+    libasound2 \
+    libnss3 \
+    libxss1 \
+    --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/*
 
-# Cài đặt Chromium
-RUN apt-get update && apt-get install -y chromium
+# Thiết lập biến môi trường cho Puppeteer biết đường dẫn đến Chromium
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+ENV NODE_ENV=production
 
-# Sao chép mã nguồn của bạn vào container
+# Tạo thư mục làm việc và sao chép mã nguồn vào container
 WORKDIR /app
 COPY package*.json ./
 RUN npm install
-
 COPY . .
 
-# Khai báo cổng mà ứng dụng của bạn sẽ chạy
+# Mở port mà ứng dụng sẽ sử dụng (trùng với Render variable PORT=3000)
 EXPOSE 3000
 
-# Lệnh để chạy ứng dụng của bạn
+# Lệnh chạy ứng dụng
 CMD ["node", "index.js"]

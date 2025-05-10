@@ -9,7 +9,8 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
 
-const PRODUCTS_FILE = path.join(__dirname, 'products.json');
+// Render không cho ghi file trong __dirname (read-only), nên dùng /tmp
+const PRODUCTS_FILE = '/tmp/products.json';
 
 function loadProducts() {
     if (!fs.existsSync(PRODUCTS_FILE)) return [];
@@ -46,12 +47,20 @@ function formatPrice(value) {
 
 const DEFAULT_TIMEOUT = 5000;
 
+async function launchBrowser() {
+    return puppeteer.launch({
+        executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium',
+        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+        headless: 'new'
+    });
+}
+
 app.post('/add-product', async (req, res) => {
     const { url } = req.body;
     if (!url) return res.status(400).json({ error: 'Thiếu URL' });
 
     try {
-        const browser = await puppeteer.launch({ headless: 'new' });
+        const browser = await launchBrowser();
         const page = await browser.newPage();
         await page.goto(url, { waitUntil: 'networkidle2', timeout: 20000 });
 
@@ -100,7 +109,7 @@ app.get('/products', (req, res) => {
 
 app.post('/update-prices', async (req, res) => {
     let products = loadProducts();
-    const browser = await puppeteer.launch({ headless: 'new' });
+    const browser = await launchBrowser();
     const page = await browser.newPage();
     const updated = [];
 
@@ -153,6 +162,7 @@ app.delete('/delete-all', (req, res) => {
     }
 });
 
-app.listen(3000, () => {
-    console.log('✅ Server đang chạy tại http://localhost:3000');
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`✅ Server đang chạy tại http://localhost:${PORT}`);
 });
