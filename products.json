@@ -1,0 +1,68 @@
+[
+  {
+    "url": "https://phongvu.vn/esl-s19070052.html?pv_source=esl",
+    "name": "Ba lô Acer Gaming SUV (quà tặng)",
+    "sku": "19070052",
+    "prices": [
+      {
+        "date": "2025-05-10T15:52:39.924Z",
+        "value": 1500000,
+        "formatted": "1.500.000₫"
+      },
+      {
+        "date": "2025-05-10T15:53:23.850Z",
+        "value": 1500000,
+        "formatted": "1.500.000₫"
+      },
+      {
+        "date": "2025-05-10T15:57:49.732Z",
+        "value": 1500000,
+        "formatted": "1.500.000₫"
+      }
+    ]
+  },
+  {
+    "url": "https://phongvu.vn/esl-s191101524.html?pv_source=esl",
+    "name": "Cáp HDMI Unitek YC 137U (1.5m)",
+    "sku": "191101524",
+    "prices": [
+      {
+        "date": "2025-05-10T15:52:53.679Z",
+        "value": 80000,
+        "formatted": "80.000₫"
+      },
+      {
+        "date": "2025-05-10T15:53:28.014Z",
+        "value": 80000,
+        "formatted": "80.000₫"
+      },
+      {
+        "date": "2025-05-10T15:57:58.631Z",
+        "value": 80000,
+        "formatted": "80.000₫"
+      }
+    ]
+  },
+  {
+    "url": "https://phongvu.vn/esl-s250201008.html?pv_source=esl",
+    "name": "Laptop Lenovo IdeaPad Slim 3 14IRH10 - 83K0004JVN (i5-13420H/ Onboard graphics/ 16GB/ 512GB/ Windows 11)",
+    "sku": "250201008",
+    "prices": [
+      {
+        "date": "2025-05-10T15:53:07.651Z",
+        "value": 15490000,
+        "formatted": "15.490.000₫"
+      },
+      {
+        "date": "2025-05-10T15:53:31.908Z",
+        "value": 15490000,
+        "formatted": "15.490.000₫"
+      },
+      {
+        "date": "2025-05-10T15:58:05.329Z",
+        "value": 15490000,
+        "formatted": "15.490.000₫"
+      }
+    ]
+  }
+]

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng giá các sản phẩm trong ngày</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .table-container {
+            width: 100%;
+            overflow-x: auto; /* Thêm thanh cuộn ngang cho container */
+        }
+        table {
+            width: 100%; /* Đảm bảo bảng chiếm hết chiều rộng container */
+            border-collapse: collapse;
+        }
+        thead th {
+            background-color: #f0f0f0;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            padding: 10px;
+            white-space: nowrap; /* Ngăn tiêu đề bị xuống dòng */
+        }
+        tbody tr:nth-child(odd) {
+            background-color: #fafafa;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #f5f5f5;
+        }
+        td, th {
+            padding: 12px 8px;
+            border: 1px solid #ddd;
+            white-space: nowrap; /* Ngăn nội dung ô bị xuống dòng */
+        }
+        td.sku {
+            text-align: center;
+        }
+        td.name {
+            text-align: left;
+            white-space: pre-line;
+            word-break: break-word;
+        }
+        td.price, td.diff {
+            text-align: right;
+        }
+        .price-up {
+            color: green;
+        }
+        .price-down {
+            color: red;
+        }
+        .link {
+            text-align: center;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .controls input, .controls button {
+            padding: 8px;
+            font-size: 16px;
+        }
+        #loading {
+            display: none;
+            margin: 10px 0;
+            font-style: italic;
+            color: gray;
+        }
+        #footer {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .highlight {
+            background-color: #ffffcc;
+        }
+        #errorMessage {
+            color: red;
+            margin-top: 10px;
+        }
+
+        /* Media query cho màn hình nhỏ (ví dụ: chiều rộng tối đa 600px) */
+        @media (max-width: 600px) {
+            /* Bạn có thể tùy chỉnh thêm CSS cho màn hình nhỏ ở đây nếu cần */
+            body {
+                font-size: 14px; /* Giảm kích thước font chữ chung */
+            }
+            .controls {
+                flex-direction: column; /* Chuyển các nút điều khiển xuống dòng */
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 id="title">Bảng giá các sản phẩm trong ngày dd-mm-yyyy</h1>
+
+    <div class="controls">
+        <input type="text" id="productUrl" placeholder="Nhập URL sản phẩm">
+        <button onclick="addProduct()">Thêm sản phẩm</button>
+        <button onclick="updatePrices()">Cập nhật giá</button>
+        <button onclick="deleteSelected()">Xoá sản phẩm đã chọn</button>
+        <button onclick="deleteAll()">Xoá tất cả</button>
+        <input type="text" id="searchBox" oninput="filterProducts()" placeholder="Tìm kiếm sản phẩm">
+    </div>
+
+    <div id="loading">🔄 Website đang tìm thông tin sản phẩm, vui lòng đợi một lát...</div>
+    <div id="errorMessage"></div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>SKU</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Giá cũ</th>
+                    <th>Giá mới</th>
+                    <th>Chênh lệch</th>
+                    <th>Link</th>
+                </tr>
+            </thead>
+            <tbody id="productTable"></tbody>
+        </table>
+    </div>
+
+    <div id="footer">Tổng cộng: 0 sản phẩm</div>
+
+    <script>
+        let products = [];
+
+        function formatPrice(price) {
+            return price.toLocaleString('vi-VN') + '₫';
+        }
+
+        const today = new Date();
+        const formattedDate = today.toLocaleDateString('vi-VN');
+        document.getElementById('title').innerText = `Bảng giá các sản phẩm trong ngày ${formattedDate}`;
+
+        function renderTable() {
+            const tbody = document.getElementById('productTable');
+            tbody.innerHTML = '';
+            products.forEach((p, i) => {
+                const latestPriceEntry = p.prices[p.prices.length - 1];
+                const previousPriceEntry = p.prices.length > 1 ? p.prices[p.prices.length - 2] : null;
+
+                const latestPriceValue = latestPriceEntry ? latestPriceEntry.value : 0;
+                const latestPriceFormatted = latestPriceEntry ? latestPriceEntry.formatted : '-';
+                const previousPriceValue = previousPriceEntry ? previousPriceEntry.value : 0;
+                const previousPriceFormatted = previousPriceEntry ? previousPriceEntry.formatted : '-';
+
+                const diff = latestPriceValue - previousPriceValue;
+                const diffClass = diff > 0 ? 'price-up' : (diff < 0 ? 'price-down' : '');
+                const diffSymbol = diff > 0 ? '⬆️' : (diff < 0 ? '⬇️' : '');
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><input type="checkbox" data-index="${i}"></td>
+                        <td class="sku">${p.sku}</td>
+                        <td class="name">${p.name}</td>
+                        <td class="price">${previousPriceFormatted}</td>
+                        <td class="price">${latestPriceFormatted}</td>
+                        <td class="diff ${diffClass}">${diff !== 0 ? diffSymbol + ' ' + formatPrice(Math.abs(diff)) : '-'}</td>
+                        <td class="link"><a href="${p.url}" target="_blank">link</a></td>
+                    </tr>`;
+            });
+            document.getElementById('footer').innerText = `Tổng cộng: ${products.length} sản phẩm`;
+        }
+
+        async function addProduct() {
+            const url = document.getElementById('productUrl').value.trim();
+            if (!url) return alert('Vui lòng nhập URL sản phẩm');
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('errorMessage').textContent = '';
+            try {
+                const res = await fetch('/add-product', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    await loadProducts();
+                } else {
+                    document.getElementById('errorMessage').textContent = data.error || 'Lỗi không xác định khi thêm sản phẩm';
+                }
+            } catch (e) {
+                document.getElementById('errorMessage').textContent = 'Lỗi mạng: ' + e.message;
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        async function updatePrices() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('loading').innerText = '🔄 Đang cập nhật giá...';
+            document.getElementById('errorMessage').textContent = '';
+            try {
+                const res = await fetch('/update-prices', { method: 'POST' });
+                const updatedPrices = await res.json();
+
+                if (res.ok) {
+                    updatedPrices.forEach(updatedProduct => {
+                        const existingProductIndex = products.findIndex(p => p.sku === updatedProduct.sku);
+                        if (existingProductIndex !== -1) {
+                            const newPriceEntry = {
+                                date: new Date().toISOString(),
+                                value: parseFloat(updatedProduct.price.replace(/[₫.]/g, '')),
+                                formatted: updatedProduct.price
+                            };
+                            products[existingProductIndex].prices.push(newPriceEntry);
+                        }
+                    });
+                    renderTable();
+                } else {
+                    document.getElementById('errorMessage').textContent = updatedPrices.error || 'Lỗi cập nhật giá';
+                }
+            } catch (e) {
+                document.getElementById('errorMessage').textContent = 'Lỗi mạng: ' + e.message;
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        async function deleteSelected() {
+            const skus = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => products[cb.dataset.index].sku);
+            if (!skus.length || !confirm('Bạn có chắc muốn xoá các sản phẩm đã chọn?')) return;
+            try {
+                for (const sku of skus) {
+                    await fetch(`/delete-product/${sku}`, { method: 'DELETE' });
+                }
+                await loadProducts();
+            } catch (e) {
+                document.getElementById('errorMessage').textContent = 'Lỗi khi xoá sản phẩm: ' + e.message;
+            }
+        }
+
+        async function deleteAll() {
+            if (!confirm('Bạn có chắc muốn xoá tất cả sản phẩm?')) return;
+            try {
+                await fetch('/delete-all', { method: 'DELETE' });
+                await loadProducts();
+            } catch (e) {
+                document.getElementById('errorMessage').textContent = 'Lỗi khi xoá tất cả: ' + e.message;
+            }
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('searchBox').value.toLowerCase();
+            document.querySelectorAll('#productTable tr').forEach(row => {
+                const name = row.querySelector('.name').innerText.toLowerCase();
+                row.style.display = name.includes(query) ? '' : 'none';
+            });
+        }
+
+        async function loadProducts() {
+            document.getElementById('loading').style.display = 'block';
+            try {
+                const res = await fetch('/products');
+                const data = await res.json();
+                products = data;
+                renderTable();
+            } catch (e) {
+                document.getElementById('errorMessage').textContent = 'Lỗi tải sản phẩm: ' + e.message;
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        loadProducts();
+    </script>
+</body>
+</html>
