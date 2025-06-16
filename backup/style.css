@@ -1,0 +1,430 @@
+body {
+    font-family: 'Montserrat', Arial, sans-serif; /* Áp dụng font Montserrat cho toàn bộ body */
+    padding: 20px;
+    margin: 0;
+    background-color: #f4f4f4;
+    color: #333;
+}
+
+/* Thêm CSS cho thanh thông báo */
+#notification-bar {
+    position: sticky; /* Giúp thanh thông báo cố định khi cuộn */
+    top: 0; /* Đặt ở trên cùng */
+    left: 0;
+    width: 100%;
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    color: white;
+    box-sizing: border-box; /* Đảm bảo padding không làm tăng chiều rộng */
+    z-index: 1000; /* Đảm bảo nó luôn nằm trên các phần tử khác */
+    transition: opacity 0.5s ease-out, visibility 0.5s ease-out; /* Hiệu ứng mờ dần */
+}
+
+/* Màu cho trạng thái bật */
+#notification-bar.on {
+    background-color: #28a745; /* Xanh lá cây */
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Màu cho trạng thái tắt */
+#notification-bar.off {
+    background-color: #ffc107; /* Vàng */
+    color: #333; /* Chữ đen để dễ nhìn trên nền vàng */
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Đặt .hidden sau cùng để nó có thể ghi đè .on hoặc .off khi cần thiết */
+#notification-bar.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+
+/* Tiêu đề chính */
+#mainTitle {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #0056b3;
+    font-family: 'Montserrat', sans-serif; /* Đảm bảo font Montserrat cho tiêu đề */
+    font-weight: 700; /* Đậm hơn */
+    font-size: 2.5em; /* Kích thước lớn hơn */
+    text-transform: uppercase; /* Chữ in hoa toàn bộ */
+    letter-spacing: 2px; /* Khoảng cách chữ */
+}
+
+/* Controls section */
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    align-items: center; /* Căn giữa các item theo chiều dọc */
+}
+
+.controls input[type="text"] {
+    flex-grow: 1; /* Cho phép input chiếm không gian */
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    min-width: 150px; /* Đảm bảo input không quá nhỏ trên màn hình nhỏ */
+}
+
+/* --- ĐIỀU CHỈNH MÀU NỀN CỦA CÁC NÚT CONTROLS CHÍNH --- */
+/* Màu nền mặc định cho các nút trong controls */
+.controls button {
+    padding: 10px 15px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    background-color: #007bff; /* Mặc định là xanh dương */
+    color: white; /* Chữ và icon mặc định màu trắng */
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    display: flex; /* Sử dụng flexbox để căn icon và chữ */
+    align-items: center; /* Căn icon và chữ theo chiều dọc */
+    justify-content: center; /* Căn icon và chữ theo chiều ngang */
+    gap: 8px; /* Khoảng cách giữa icon và chữ */
+    min-width: fit-content; /* Đảm bảo nút không bị quá hẹp */
+}
+
+/* Hover effect */
+.controls button:hover {
+    background-color: #0056b3; /* Xanh dương đậm hơn khi hover */
+    transform: translateY(-2px);
+}
+
+.controls button:active {
+    transform: translateY(0);
+}
+
+.controls button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Thay đổi màu nền cụ thể cho từng nút */
+.controls button[onclick="addProduct()"] {
+    background-color: #28a745; /* Xanh lá cây - Thêm */
+}
+.controls button[onclick="addProduct()"]:hover {
+    background-color: #218838;
+}
+
+.controls button[onclick="updatePrices()"] {
+    background-color: #17a2b8; /* Xanh ngọc - Cập nhật */
+}
+.controls button[onclick="updatePrices()"]:hover {
+    background-color: #138496;
+}
+
+.controls button[onclick="createGroup()"] {
+    background-color: #6c757d; /* Xám - Tạo Nhóm */
+}
+.controls button[onclick="createGroup()"]:hover {
+    background-color: #5a6268;
+}
+
+.controls button[onclick="toggleMoveMode()"] {
+    background-color: #6f42c1; /* Tím - Di chuyển */
+}
+.controls button[onclick="toggleMoveMode()"]:hover {
+    background-color: #5d34a4;
+}
+
+.controls button[onclick="deleteSelectedProducts()"] {
+    background-color: #ffc107; /* Vàng - Xóa đã chọn (cần cẩn thận độ tương phản với chữ) */
+    color: #333; /* Chữ và icon màu đen để dễ nhìn trên nền vàng */
+}
+.controls button[onclick="deleteSelectedProducts()"]:hover {
+    background-color: #e0a800;
+}
+.controls button[onclick="deleteSelectedProducts()"] i { /* Đảm bảo icon cũng màu đen */
+    color: #333;
+}
+
+
+.controls button[onclick="deleteAllProducts()"] {
+    background-color: #dc3545; /* Đỏ - Xóa Tất Cả */
+}
+.controls button[onclick="deleteAllProducts()"]:hover {
+    background-color: #c82333;
+}
+
+
+/* Search Box with Icon */
+.search-container {
+    position: relative;
+    flex-grow: 1;
+    min-width: 150px; /* Đảm bảo input tìm kiếm không quá nhỏ */
+}
+
+.search-container input[type="text"] {
+    width: 100%; /* Chiếm toàn bộ không gian của container */
+    padding-right: 35px; /* Tạo không gian cho icon */
+    box-sizing: border-box; /* Đảm bảo padding không làm tăng chiều rộng tổng thể */
+}
+
+.search-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #555; /* Icon tìm kiếm màu đậm */
+    font-size: 1.1em;
+}
+
+
+/* Styles for Grouped View */
+#groupContainer {
+    margin-top: 20px;
+}
+.product-group {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+    cursor: grab; /* Con trỏ khi kéo nhóm */
+}
+.product-group.sortable-ghost { /* Sortable.js ghost style for groups */
+    opacity: 0.6;
+    background-color: #e6f2ff;
+    border: 2px dashed #007bff;
+}
+
+.group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f7f7f7;
+    padding: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    flex-wrap: wrap; /* Cho phép header wrap trên màn hình nhỏ */
+}
+.group-header h2 {
+    margin: 0; /* Remove default margin for h2 */
+    display: flex;
+    align-items: center;
+    color: #333;
+    font-size: 1.2em; /* Kích thước tiêu đề nhóm */
+    flex-grow: 1; /* Cho phép tiêu đề nhóm chiếm không gian */
+}
+.toggle-group-btn {
+    font-size: 1.2em;
+    font-weight: bold;
+    margin-right: 10px;
+    cursor: pointer;
+    color: #007bff; /* Mặc định icon toggle màu xanh dương */
+    display: inline-block;
+    width: 20px;
+    text-align: center;
+}
+
+.group-actions {
+    display: flex;
+    gap: 8px; /* Khoảng cách giữa các nút hành động nhóm */
+}
+
+/* --- ĐIỀU CHỈNH MÀU NỀN CỦA CÁC NÚT HÀNH ĐỘNG NHÓM BẰNG CLASS MỚI --- */
+.group-actions button {
+    background-color: #6c757d; /* Màu xám mặc định cho nút hành động nhóm */
+    color: white;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-size: 0.9em; /* Kích thước nhỏ hơn */
+    display: flex; /* Để icon và chữ (nếu có) căn giữa */
+    align-items: center;
+    justify-content: center;
+}
+
+.group-actions button:hover {
+    background-color: #5a6268;
+}
+
+/* Sử dụng class mới cho các nút hành động nhóm */
+.group-actions .rename-group-btn { /* Đây là class mới bạn cần thêm vào script.js */
+    background-color: #007bff; /* Xanh dương cho sửa tên nhóm */
+}
+.group-actions .rename-group-btn:hover {
+    background-color: #0056b3;
+}
+
+.group-actions .delete-group-btn { /* Đây là class mới bạn cần thêm vào script.js */
+    background-color: #dc3545; /* Đỏ cho xóa nhóm */
+}
+.group-actions .delete-group-btn:hover {
+    background-color: #c82333;
+}
+
+
+.product-list-container {
+    margin-top: 10px;
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+}
+.product-list-container.hidden { display: none; }
+
+/* Styles for Table View */
+.table-container { width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th { background-color: #e9ecef; position: sticky; top: 0; z-index: 1; padding: 10px 8px; white-space: nowrap; text-align: left; border: 1px solid #ddd; }
+tbody tr { transition: background-color 0.2s ease; }
+tbody tr:nth-child(odd) { background-color: #fafafa; }
+tbody tr:nth-child(even) { background-color: #f5f5f5; }
+tbody tr:hover { background-color: #e2e6ea; }
+td, th { padding: 12px 8px; border: 1px solid #ddd; white-space: nowrap; vertical-align: middle; }
+td.sku { text-align: center; }
+td.name { text-align: left; white-space: pre-line; word-break: break-word; max-width: 250px; }
+td.price, td.diff { text-align: right; }
+.price-up { color: #dc3545; font-weight: bold; } /* Changed to red for price increases */
+.price-down { color: #28a745; font-weight: bold; } /* Changed to green for price decreases */
+.link { text-align: center; font-size: 12px; }
+.highlight { background-color: #ffffcc; }
+
+/* Sortable.js specific styles for products */
+.product-list-container tbody {
+    display: table-row-group;
+}
+.product-list-container tbody tr {
+    cursor: grab;
+}
+.product-list-container tbody tr.sortable-ghost {
+    opacity: 0.6;
+    background-color: #f0f0f0;
+    border: 1px dashed #28a745;
+}
+
+#loading { display: none; margin: 10px 0; font-style: italic; color: #007bff; animation: pulse 1s infinite alternate; }
+#errorMessage { color: red; margin-top: 10px; font-weight: bold; }
+
+/* Footer */
+#footer {
+    margin-top: 30px; /* Tăng khoảng cách từ trên */
+    text-align: center; /* Căn giữa */
+    color: #555;
+    font-family: 'Montserrat', sans-serif; /* Áp dụng font Montserrat */
+    font-weight: 500; /* Độ đậm vừa phải */
+    font-size: 1.1em; /* Kích thước chữ lớn hơn một chút */
+    padding: 10px 0; /* Thêm padding trên dưới */
+    border-top: 1px solid #eee; /* Thêm đường kẻ phía trên footer */
+}
+#totalProductsText {
+    margin: 0; /* Loại bỏ margin mặc định của thẻ p */
+}
+
+
+/* Spinner animation - Cải thiện hiển thị spinner */
+.loading-spinner {
+    display: inline-block;
+    width: 1.2em; /* Slightly larger */
+    height: 1.2em; /* Slightly larger */
+    border: 3px solid rgba(255, 255, 255, 0.5); /* Thicker, semi-transparent white border */
+    border-top-color: #007bff; /* Blue top for visibility */
+    border-radius: 50%;
+    animation: spin 0.8s ease-in-out infinite;
+    vertical-align: middle;
+    margin-right: 5px;
+    box-sizing: border-box; /* Ensure padding/border don't increase size */
+}
+/* Add background to the price cell when loading to make spinner more visible */
+.price.loading .loading-spinner { /* Apply to spinner within a cell that has 'loading' class */
+    background-color: #f0f8ff; /* Light blue background for spinner */
+    padding: 2px; /* Small padding around spinner */
+    border-radius: 50%;
+}
+/* Ensure text is aligned nicely with spinner within a loading price cell */
+.price.loading {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end; /* Align right */
+    gap: 5px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+@keyframes pulse {
+    from { opacity: 1; }
+    to { opacity: 0.7; }
+}
+
+/* --- ICON COLOR STYLES --- */
+.controls button i {
+    color: inherit; /* Icon sẽ kế thừa màu chữ của nút */
+}
+
+/* Đặc biệt cho nút "Xóa SP đã chọn" có nền vàng và chữ đen */
+.controls button[onclick="deleteSelectedProducts()"] i {
+    color: #333; /* Đảm bảo icon đen */
+}
+
+/* Biểu tượng toggle nhóm */
+.toggle-group-btn i {
+    color: #007bff; /* Giữ màu xanh dương cho icon toggle */
+}
+
+/* Biểu tượng link sản phẩm */
+td.link a i {
+    color: #007bff; /* Xanh dương */
+    font-size: 1.1em; /* Lớn hơn một chút để dễ nhìn */
+    transition: color 0.2s ease;
+}
+td.link a i:hover {
+    color: #0056b3; /* Đậm hơn khi hover */
+}
+
+/* Biểu tượng chênh lệch giá (mũi tên lên/xuống) */
+.diff.price-up i {
+    color: #dc3545; /* Đỏ cho giá tăng */
+    margin-right: 3px; /* Khoảng cách giữa icon và số */
+}
+.diff.price-down i {
+    color: #28a745; /* Xanh lá cây cho giá giảm */
+    margin-right: 3px; /* Khoảng cách giữa icon và số */
+}
+
+/* Media query cho màn hình nhỏ */
+@media (max-width: 768px) {
+    body { font-size: 14px; padding: 10px; }
+    .controls { flex-direction: column; align-items: stretch; padding: 10px; }
+    .controls input[type="text"] { margin-bottom: 5px; }
+    .controls button { width: 100%; margin-bottom: 5px; }
+    td, th { padding: 8px 5px; font-size: 0.9em; }
+    td.name { white-space: normal; max-width: none; }
+    .product-group { padding: 10px; }
+    #mainTitle { font-size: 1.8em; letter-spacing: 1px; } /* Giảm kích thước tiêu đề trên di động */
+    .controls button {
+        padding: 8px 10px; /* Giảm padding nút */
+        font-size: 14px; /* Giảm kích thước font nút */
+        gap: 6px; /* Giảm khoảng cách icon-text */
+    }
+    .group-actions {
+        margin-top: 10px; /* Thêm khoảng cách nếu nút xuống dòng */
+        width: 100%; /* Chiếm toàn bộ chiều rộng */
+        justify-content: flex-end; /* Căn phải các nút hành động nhóm */
+    }
+}
+@media (max-width: 480px) {
+    #mainTitle { font-size: 1.5em; }
+    .controls button { font-size: 13px; padding: 7px 8px; }
+    .group-header { font-size: 0.9em; padding: 6px; }
+    .group-actions button { font-size: 10px; padding: 3px 6px; }
+    #footer { font-size: 0.9em; }
+}

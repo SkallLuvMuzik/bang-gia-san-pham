@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check Giá Phong Vũ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="notification-bar" class="hidden"></div> <h1 id="mainTitle">BẢNG GIÁ CÁC SẢN PHẨM</h1>
+
+    <div class="controls">
+        <input type="text" id="productUrl" placeholder="Nhập URL sản phẩm">
+        <button onclick="addProduct()" title="Thêm sản phẩm"><i class="fas fa-plus"></i> Thêm</button>
+        <button onclick="updatePrices()" title="Cập nhật giá"><i class="fas fa-sync-alt"></i> Cập nhật</button>
+        <button onclick="createGroup()" title="Tạo Nhóm Mới"><i class="fas fa-folder-plus"></i> Tạo Nhóm</button>
+        <button onclick="toggleMoveMode()" title="Di chuyển sản phẩm (Bật/Tắt Kéo thả)"><i class="fas fa-arrows-alt"></i> Di chuyển</button>
+        <button onclick="deleteSelectedProducts()" title="Xoá sản phẩm đã chọn"><i class="fas fa-trash-alt"></i> Xoá SP</button>
+        <button onclick="deleteAllProducts()" title="Xoá tất cả sản phẩm"><i class="fas fa-dumpster"></i> Xoá Tất Cả</button>
+        <div class="search-container">
+            <input type="text" id="searchBox" oninput="filterProducts()" placeholder="Tìm kiếm sản phẩm">
+            <i class="fas fa-search search-icon"></i>
+        </div>
+    </div>
+
+    <div id="loading">🔄 Đang xử lý, vui lòng chờ...</div>
+    <div id="errorMessage"></div>
+
+    <div id="groupContainer">
+    </div>
+
+    <div id="footer">
+        <p id="totalProductsText">Tổng cộng: 0 sản phẩm</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
