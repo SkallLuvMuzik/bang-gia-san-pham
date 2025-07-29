@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phong Vũ Thái Nguyên check giá</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="notification-bar" class="hidden"></div>
+    <div id="realtime-update-status" class="hidden"></div>
+    <h1 id="mainTitle">BẢNG GIÁ CÁC SẢN PHẨM</h1>
+    <div class="controls">
+    <input type="text" id="productUrl" placeholder="Nhập URL sản phẩm">
+
+    <button onclick="addProduct()" title="Thêm sản phẩm"><i class="fas fa-plus"></i></button>
+    <button onclick="updatePrices()" title="Cập nhật giá"><i class="fas fa-sync-alt"></i></button>
+    <button onclick="createGroup()" title="Tạo nhóm mới"><i class="fas fa-users"></i></button>
+    <button onclick="toggleMoveMode()" title="Chế độ kéo thả"><i class="fas fa-arrows-alt"></i></button>
+    <button id="deleteSelectedBtn" onclick="deleteSelectedProducts()" title="Xóa sản phẩm đã chọn"><i class="fas fa-trash"></i></button>
+    <button onclick="deleteAllProducts()" title="Xóa tất cả sản phẩm"><i class="fas fa-trash-alt"></i></button>
+
+    <div class="search-container">
+        <input type="text" id="searchBox" placeholder="Tìm theo tên hoặc SKU" oninput="filterProducts()">
+        <span class="search-icon"><i class="fas fa-search"></i></span>
+    </div>
+</div>
+    <div id="loading">🔄 Đang xử lý, vui lòng chờ...</div>
+    <div id="errorMessage"></div>
+    <div id="groupContainer"></div>
+	<div id="totalProductsText"></div>
+    <footer></footer>
+    <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

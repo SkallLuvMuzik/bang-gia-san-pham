@@ -462,21 +462,49 @@ body.move-mode-active .product-table tbody tr {
 
 /* Media query cho màn hình nhỏ */
 @media (max-width: 768px) {
-    .controls {
-        flex-direction: column; /* Xếp các mục thành cột trên màn hình nhỏ */
-        align-items: stretch; /* Kéo dài các mục để lấp đầy chiều rộng */
-        padding: 10px; /* Đảm bảo padding nhất quán */
-    }
-    .controls input[type="text"],
-    .controls button,
-    .search-container {
-        width: 100%; /* Đảm bảo các mục chiếm toàn bộ chiều rộng */
-        margin-bottom: 5px; /* Khoảng cách giữa các mục khi xếp cột */
-    }
-    .search-container input {
-        margin-bottom: 0; /* Loại bỏ margin-bottom riêng cho input trong search-container */
-    }
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .product-table {
+    width: max-content;
+    min-width: 700px;
+    border-collapse: collapse;
+  }
+
+  .product-table thead {
+    display: table-header-group;
+  }
+
+  .product-table th,
+  .product-table td {
+    white-space: nowrap;
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .product-table td::before {
+    content: none !important;
+  }
+
+  .product-group {
+    padding: 10px;
+  }
+
+  .group-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .group-actions {
+    margin-top: 10px;
+    justify-content: flex-start;
+    width: 100%;
+  }
 }
+
+
+
 container {
     max-width: 1200px;
     margin: 20px auto;
@@ -574,11 +602,12 @@ h1 {
 
 /* Tổng số sản phẩm */
 #totalProductsText {
-    text-align: right;
+    text-align: center;
     font-weight: bold;
-    color: #555;
-    margin-top: -10px; /* Điều chỉnh vị trí nếu cần */
-    margin-bottom: 10px;
+    font-size: 1.1em;
+    color: #333;
+    margin-top: 20px;
+    margin-bottom: 20px;
 }
 
 /* Nhóm sản phẩm */
@@ -740,73 +769,4 @@ body.move-mode-active .product-table tbody tr {
 /* Kiểu khi ô nhập liệu có giá trị */
 .price-error-input:not(:placeholder-shown) {
     color: #000;
-}
-
-/* Media query cho màn hình nhỏ */
-@media (max-width: 768px) {
-    .controls {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .controls button,
-    .controls input {
-        width: 100%;
-        margin-top: 10px;
-    }
-
-    .group-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .group-actions {
-        margin-top: 10px;
-        width: 100%;
-        justify-content: flex-end;
-    }
-
-    .product-table thead {
-        display: none; /* Ẩn header bảng trên màn hình nhỏ */
-    }
-
-    .product-table,
-    .product-table tbody,
-    .product-table tr,
-    .product-table td {
-        display: block;
-        width: 100%;
-    }
-
-    .product-table tr {
-        margin-bottom: 10px;
-        border: 1px solid #eee;
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-
-    .product-table td {
-        text-align: right;
-        padding-left: 50%;
-        position: relative;
-    }
-
-    .product-table td::before {
-        content: attr(data-label);
-        position: absolute;
-        left: 10px;
-        width: 45%;
-        text-align: left;
-        font-weight: bold;
-        color: #555;
-    }
-
-    /* Các nhãn cho cột trên màn hình nhỏ */
-    .product-name::before { content: "Tên SP:"; }
-    .product-sku::before { content: "SKU:"; }
-    .new-price::before { content: "Giá Mới:"; }
-    .old-price::before { content: "Giá Cũ:"; }
-    .diff::before { content: "Chênh Lệch:"; }
-    .product-last-updated::before { content: "Cập nhật:"; }
-    .product-actions::before { content: "Hành động:"; }
 }

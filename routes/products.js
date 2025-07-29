@@ -2,15 +2,16 @@
 const express = require('express');
 
 // module.exports bây giờ là một hàm nhận 'io' làm đối số
-module.exports = (io) => { 
+module.exports = (io) => {
     const router = express.Router(); // Tạo một đối tượng router mới
 
     const { loadGroups, saveGroups } = require('../utils/fileHandler');
     const { extractSKU, parsePriceToNumber, formatPrice } = require('../utils/priceUtils');
     const { launchBrowser } = require('../utils/browser');
-    
+    const { waitForSelectorSafe } = require('../utils/scrapingUtils'); // <--- THÊM DÒNG NÀY
+
     // Truyền 'io' vào hàm updateAllPrices khi import
-    const { updateAllPrices } = require('../services/updatePrices')(io); 
+    const { updateAllPrices } = require('../services/updatePrices')(io);
 
     const DEFAULT_TIMEOUT = 5000; // Thời gian chờ mặc định cho selector
 
@@ -23,23 +24,6 @@ module.exports = (io) => {
             }
         }
         return false;
-    }
-
-    // Hàm chờ selector với cơ chế thử lại
-    async function waitForSelectorSafe(page, selector, timeout = DEFAULT_TIMEOUT, retryCount = 3) {
-        for (let i = 0; i <= retryCount; i++) {
-            try {
-                const element = await page.waitForSelector(selector, { timeout });
-                if (element) return element;
-            } catch (err) {
-                console.warn(`❗️Lần ${i + 1} không tìm thấy ${selector}.`);
-                if (i < retryCount) {
-                    await new Promise(resolve => setTimeout(resolve, 2000));
-                }
-            }
-        }
-        console.error(`❌ Không tìm thấy selector ${selector} sau ${retryCount + 1} lần thử.`);
-        return null;
     }
 
     // POST /add-product: Tuyến đường để thêm sản phẩm mới

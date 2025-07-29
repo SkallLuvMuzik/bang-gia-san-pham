@@ -3,8 +3,8 @@ const { loadGroups, saveGroups } = require('../utils/fileHandler');
 const { parsePriceToNumber, formatPrice } = require('../utils/priceUtils');
 const { launchBrowser } = require('../utils/browser');
 
-// Import waitForSelectorSafe từ products.js (cần điều chỉnh đường dẫn)
-const { waitForSelectorSafe } = require('../routes/products'); // Điều này cần được kiểm tra lại
+// Import waitForSelectorSafe từ file tiện ích mới
+const { waitForSelectorSafe } = require('../utils/scrapingUtils'); // <--- SỬA DÒNG NÀY
 
 const DEFAULT_TIMEOUT = 15000; // Tăng timeout mặc định lên 15 giây để xử lý các trang chậm
 

@@ -403,7 +403,13 @@ function renderGroups() {
 
     const filteredGroups = currentProductGroups.map(group => ({
         ...group,
-        products: group.products.filter(p => p.name.toLowerCase().includes(currentFilterQuery.toLowerCase()))
+        products: group.products.filter(p => {
+    const query = currentFilterQuery.toLowerCase();
+    return (
+        p.name.toLowerCase().includes(query) ||
+        (p.sku && p.sku.toLowerCase().includes(query))
+    );
+})
     })).filter(group => group.products.length > 0 || group.group.toLowerCase().includes(currentFilterQuery.toLowerCase()));
 
     if (filteredGroups.length === 0 && currentFilterQuery) {
@@ -421,7 +427,7 @@ function renderGroups() {
         const groupHeader = document.createElement('div');
         groupHeader.className = 'group-header';
         groupHeader.innerHTML = `
-            <span class="group-title" title="Nhấn đúp để đổi tên nhóm">${group.group}</span>
+            <span class="group-title" title="Nhấn đúp để đổi tên nhóm">${group.group} (${group.products.length})</span>
             <span class="group-actions">
                 <button class="rename-group-btn" onclick="renameGroup('${group.group}')" title="Đổi tên nhóm"><i class="fas fa-edit"></i></button>
                 <button class="delete-group-btn" onclick="deleteGroup('${group.group}')" title="Xóa nhóm và tất cả sản phẩm"><i class="fas fa-trash-alt"></i></button>
@@ -515,13 +521,13 @@ function renderTableForGroup(groupId, tableContainer, products) {
             }
 
             row.innerHTML = `
-                <td><input type="checkbox" class="product-checkbox" data-sku="${product.sku}"></td>
-                <td>${product.sku}</td>
-                <td class="name" title="${product.name}">${productNameHtml}</td>
-                <td class="new-price">${newPriceCellContent}</td>
-                <td class="old-price">${formatPrice(product.oldPriceValue)}</td>
-                <td class="diff ${differenceClass}">${differenceIcon}${differenceFormatted}</td>
-                <td class="product-link"><a href="${product.url}" target="_blank" title="Xem sản phẩm"><i class="fas fa-external-link-alt"></i></a></td>
+                <td data-label="Chọn"><input type="checkbox" class="product-checkbox" data-sku="${product.sku}"></td>
+				<td data-label="SKU">${product.sku}</td>
+				<td data-label="Tên SP" class="name" title="${product.name}">${productNameHtml}</td>
+				<td data-label="Giá Mới" class="new-price">${newPriceCellContent}</td>
+				<td data-label="Giá Cũ" class="old-price">${formatPrice(product.oldPriceValue)}</td>
+				<td data-label="Chênh Lệch" class="diff ${differenceClass}">${differenceIcon}${differenceFormatted}</td>
+				<td data-label="Link" class="product-link"><a href="${product.url}" target="_blank" title="Xem sản phẩm"><i class="fas fa-external-link-alt"></i></a></td>
             `;
             tbody.appendChild(row);
 
@@ -738,18 +744,18 @@ function updateTitleDate() {
 
 function updateTotalProductsDisplay() {
     const totalProductsTextElement = document.getElementById('totalProductsText');
-    if (totalProductsTextElement) {
-        const totalUnfilteredProducts = currentProductGroups.reduce((acc, g) => acc + g.products.length, 0);
-        let totalVisibleProducts = 0;
-        document.querySelectorAll('.product-table tbody tr:not(.hidden)').forEach(row => {
-            if (!row.querySelector('.no-products')) totalVisibleProducts++;
-        });
-        if (!currentFilterQuery) {
-            totalProductsTextElement.innerText = `Tổng cộng: ${totalUnfilteredProducts} sản phẩm`;
-        } else {
-            totalProductsTextElement.innerText = `Tổng cộng: ${totalVisibleProducts} sản phẩm (đã lọc)`;
-        }
-    }
+    if (!totalProductsTextElement) return;
+
+    let total = 0;
+    currentProductGroups.forEach(g => {
+        total += g.products.length;
+    });
+
+    totalProductsTextElement.innerText = `Tổng số: ${total} sản phẩm`;
+    totalProductsTextElement.style.textAlign = "center";
+    totalProductsTextElement.style.fontWeight = "bold";
+    totalProductsTextElement.style.marginTop = "20px";
+    totalProductsTextElement.style.fontSize = "1.1em";
 }
 
 function formatTimestamp(timestamp) {
